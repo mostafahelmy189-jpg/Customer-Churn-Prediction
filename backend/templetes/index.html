@@ -1,0 +1,338 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>واجهة التنبؤ - Customer Churn</title>
+  <style>
+    :root{font-family:Arial,Helvetica,sans-serif}
+    body{margin:0;padding:20px;background:#f6f8fa;color:#111}
+    .container{max-width:900px;margin:0 auto;background:#fff;padding:20px;border-radius:10px;box-shadow:0 6px 20px rgba(2,6,23,0.08)}
+    h1{margin:0 0 10px;font-size:20px;text-align:center}
+    form{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}
+    label{display:block;font-size:13px;margin-bottom:6px}
+    input[type="number"], select{width:100%;padding:8px;border:1px solid #ddd;border-radius:6px}
+    .full{grid-column:1/-1}
+    .actions{display:flex;gap:10px;justify-content:center;margin-top:14px}
+    button{padding:10px 14px;border-radius:8px;border:0;cursor:pointer}
+    button.primary{background:#0b74ff;color:#fff}
+    button.ghost{background:#eee}
+    .result{margin-top:16px;padding:12px;border-radius:8px;background:#f1f9ff;border:1px solid #d8ecff;text-align:center}
+    .small{font-size:13px;color:#555}
+    @media (max-width:420px){body{padding:12px}; .container{padding:12px}}
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>نموذج التنبؤ بخطر ترك الخدمة (Churn)</h1>
+    <p class="small">املأ الحقول واضغط "تنبؤ" — الواجهة تتصل بـ <code>/predict</code> في الـ backend.</p>
+
+    <form id="predictForm">
+      <!-- Numeric fields -->
+      <div>
+        <label>SeniorCitizen (0 أو 1)</label>
+        <input type="number" id="SeniorCitizen" name="SeniorCitizen" min="0" max="1" value="0" required />
+      </div>
+
+      <div>
+        <label>tenure (شهور)</label>
+        <input type="number" id="tenure" name="tenure" min="0" step="0.1" value="12" required />
+      </div>
+
+      <div>
+        <label>MonthlyCharges (جنيه)</label>
+        <input type="number" id="MonthlyCharges" name="MonthlyCharges" min="0" step="0.01" value="70" required />
+      </div>
+
+      <div>
+        <label>TotalCharges (جنيه)</label>
+        <input type="number" id="TotalCharges" name="TotalCharges" min="0" step="0.01" value="840" required />
+      </div>
+
+      <!-- Binary / one-hot fields as selects to make input easier -->
+      <div>
+        <label>gender_Male</label>
+        <select id="gender_Male" name="gender_Male">
+          <option value="1">Male</option>
+          <option value="0">Female</option>
+        </select>
+      </div>
+
+      <div>
+        <label>Partner_Yes</label>
+        <select id="Partner_Yes" name="Partner_Yes">
+          <option value="1">Yes</option>
+          <option value="0">No</option>
+        </select>
+      </div>
+
+      <div>
+        <label>Dependents_Yes</label>
+        <select id="Dependents_Yes" name="Dependents_Yes">
+          <option value="1">Yes</option>
+          <option value="0">No</option>
+        </select>
+      </div>
+
+      <div>
+        <label>PhoneService_Yes</label>
+        <select id="PhoneService_Yes" name="PhoneService_Yes">
+          <option value="1">Yes</option>
+          <option value="0">No</option>
+        </select>
+      </div>
+
+      <!-- MultipleLines -->
+      <div>
+        <label>MultipleLines_No_phone_service</label>
+        <select id="MultipleLines_No_phone_service" name="MultipleLines_No_phone_service">
+          <option value="0">No</option>
+          <option value="1">Yes</option>
+        </select>
+      </div>
+
+      <div>
+        <label>MultipleLines_Yes</label>
+        <select id="MultipleLines_Yes" name="MultipleLines_Yes">
+          <option value="0">No</option>
+          <option value="1">Yes</option>
+        </select>
+      </div>
+
+      <!-- InternetService -->
+      <div>
+        <label>InternetService_Fiber_optic</label>
+        <select id="InternetService_Fiber_optic" name="InternetService_Fiber_optic">
+          <option value="1">Fiber optic</option>
+          <option value="0">Other</option>
+        </select>
+      </div>
+
+      <div>
+        <label>InternetService_No</label>
+        <select id="InternetService_No" name="InternetService_No">
+          <option value="0">Has Internet</option>
+          <option value="1">No Internet</option>
+        </select>
+      </div>
+
+      <!-- Security / Backup / Devices -->
+      <div>
+        <label>OnlineSecurity_No_internet_service</label>
+        <select id="OnlineSecurity_No_internet_service" name="OnlineSecurity_No_internet_service">
+          <option value="0">No</option>
+          <option value="1">Yes</option>
+        </select>
+      </div>
+
+      <div>
+        <label>OnlineSecurity_Yes</label>
+        <select id="OnlineSecurity_Yes" name="OnlineSecurity_Yes">
+          <option value="0">No</option>
+          <option value="1">Yes</option>
+        </select>
+      </div>
+
+      <div>
+        <label>OnlineBackup_No_internet_service</label>
+        <select id="OnlineBackup_No_internet_service" name="OnlineBackup_No_internet_service">
+          <option value="0">No</option>
+          <option value="1">Yes</option>
+        </select>
+      </div>
+
+      <div>
+        <label>OnlineBackup_Yes</label>
+        <select id="OnlineBackup_Yes" name="OnlineBackup_Yes">
+          <option value="0">No</option>
+          <option value="1">Yes</option>
+        </select>
+      </div>
+
+      <div>
+        <label>DeviceProtection_No_internet_service</label>
+        <select id="DeviceProtection_No_internet_service" name="DeviceProtection_No_internet_service">
+          <option value="0">No</option>
+          <option value="1">Yes</option>
+        </select>
+      </div>
+
+      <div>
+        <label>DeviceProtection_Yes</label>
+        <select id="DeviceProtection_Yes" name="DeviceProtection_Yes">
+          <option value="0">No</option>
+          <option value="1">Yes</option>
+        </select>
+      </div>
+
+      <div>
+        <label>TechSupport_No_internet_service</label>
+        <select id="TechSupport_No_internet_service" name="TechSupport_No_internet_service">
+          <option value="0">No</option>
+          <option value="1">Yes</option>
+        </select>
+      </div>
+
+      <div>
+        <label>TechSupport_Yes</label>
+        <select id="TechSupport_Yes" name="TechSupport_Yes">
+          <option value="0">No</option>
+          <option value="1">Yes</option>
+        </select>
+      </div>
+
+      <!-- Streaming -->
+      <div>
+        <label>StreamingTV_No_internet_service</label>
+        <select id="StreamingTV_No_internet_service" name="StreamingTV_No_internet_service">
+          <option value="0">No</option>
+          <option value="1">Yes</option>
+        </select>
+      </div>
+
+      <div>
+        <label>StreamingTV_Yes</label>
+        <select id="StreamingTV_Yes" name="StreamingTV_Yes">
+          <option value="0">No</option>
+          <option value="1">Yes</option>
+        </select>
+      </div>
+
+      <div>
+        <label>StreamingMovies_No_internet_service</label>
+        <select id="StreamingMovies_No_internet_service" name="StreamingMovies_No_internet_service">
+          <option value="0">No</option>
+          <option value="1">Yes</option>
+        </select>
+      </div>
+
+      <div>
+        <label>StreamingMovies_Yes</label>
+        <select id="StreamingMovies_Yes" name="StreamingMovies_Yes">
+          <option value="0">No</option>
+          <option value="1">Yes</option>
+        </select>
+      </div>
+
+      <!-- Contract / Billing / Payment -->
+      <div>
+        <label>Contract_One_year</label>
+        <select id="Contract_One_year" name="Contract_One_year">
+          <option value="0">No</option>
+          <option value="1">Yes</option>
+        </select>
+      </div>
+
+      <div>
+        <label>Contract_Two_year</label>
+        <select id="Contract_Two_year" name="Contract_Two_year">
+          <option value="0">No</option>
+          <option value="1">Yes</option>
+        </select>
+      </div>
+
+      <div>
+        <label>PaperlessBilling_Yes</label>
+        <select id="PaperlessBilling_Yes" name="PaperlessBilling_Yes">
+          <option value="1">Yes</option>
+          <option value="0">No</option>
+        </select>
+      </div>
+
+      <div>
+        <label>PaymentMethod_Credit_card_automatic</label>
+        <select id="PaymentMethod_Credit_card_automatic" name="PaymentMethod_Credit_card_automatic">
+          <option value="0">No</option>
+          <option value="1">Yes</option>
+        </select>
+      </div>
+
+      <div>
+        <label>PaymentMethod_Electronic_check</label>
+        <select id="PaymentMethod_Electronic_check" name="PaymentMethod_Electronic_check">
+          <option value="0">No</option>
+          <option value="1">Yes</option>
+        </select>
+      </div>
+
+      <div>
+        <label>PaymentMethod_Mailed_check</label>
+        <select id="PaymentMethod_Mailed_check" name="PaymentMethod_Mailed_check">
+          <option value="0">No</option>
+          <option value="1">Yes</option>
+        </select>
+      </div>
+
+      <div class="full actions">
+        <button type="submit" class="primary">تنبؤ</button>
+        <button type="button" id="downloadCsv" class="ghost">تحميل النتيجة CSV</button>
+      </div>
+    </form>
+
+    <div id="output" class="result" style="display:none"></div>
+  </div>
+
+  <script>
+    const form = document.getElementById('predictForm');
+    const output = document.getElementById('output');
+    let lastResponse = null;
+
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      // جمع القيم
+      const data = {};
+      new FormData(form).forEach((value, key) => {
+        // تحويل الأرقام تلقائياً
+        if (!isNaN(value) && value !== '') data[key] = Number(value);
+        else data[key] = value;
+      });
+
+      // طلب الـ API
+      try {
+        output.style.display = 'block';
+        output.textContent = 'جاري إرسال البيانات...';
+
+        const res = await fetch('/predict', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(data)
+        });
+
+        if (!res.ok) throw new Error('خطأ في الاستجابة من الخادم');
+        const json = await res.json();
+        lastResponse = { input: data, result: json };
+
+        output.innerHTML = `
+          <strong>Prediction:</strong> ${json.prediction} <br>
+          <strong>Probability:</strong> ${parseFloat(json.probability).toFixed(4)}
+        `;
+      } catch (err) {
+        output.innerHTML = '<strong>حدث خطأ:</strong> ' + (err.message || err);
+      }
+    });
+
+    // تحميل CSV
+    document.getElementById('downloadCsv').addEventListener('click', () => {
+      if (!lastResponse) {
+        alert('لا توجد نتيجة للتحميل. نفّذ التنبؤ أولاً.');
+        return;
+      }
+
+      const input = lastResponse.input;
+      const result = lastResponse.result;
+      const headers = Object.keys(input).concat(['prediction','probability']);
+      const values = Object.values(input).map(v=>`"${v}"`).concat([result.prediction, result.probability]);
+      const csv = headers.join(',') + '\n' + values.join(',');
+      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'prediction_result.csv';
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+    });
+  </script>
+</body>
+</html>
